@@ -28,7 +28,7 @@ h2{font-size:17px;margin:0 0 14px}textarea,input{width:100%;background:#101216;b
       <label class="button secondary" style="text-align:center">Choose text file<input id="file" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.xml,.log,.yml,.yaml" hidden></label>
       <button class="button" id="save">Publish text</button>
     </div>
-    <p class="hint">Anyone can view and search published text. Do not upload passwords, private notes, or sensitive information. Text files up to 1 MB.</p>
+    <p class="hint">Anyone can view and search published text. Each upload gets a unique 6-character share code and direct link. Do not upload passwords, private notes, or sensitive information. Text files up to 1 MB.</p>
     <div class="status" id="uploadStatus" role="status"></div>
   </section>
   <section class="panel">
@@ -53,21 +53,32 @@ function render(items){
     const card=document.createElement("article");card.className="result";
     const title=document.createElement("strong");title.textContent=item.name;
     const meta=document.createElement("small");meta.textContent=new Date(item.created_at).toLocaleString();
+    const share=document.createElement("p");share.className="hint";
+    const link=document.createElement("a");
+    const shareUrl=`${location.origin}${location.pathname}?code=${encodeURIComponent(item.code)}`;
+    link.href=shareUrl;link.textContent=`textfox.github.io/?code=${item.code}`;
+    link.style.color="var(--orange)";link.target="_blank";link.rel="noopener";
+    share.append("Share link: ",link);
+    const copy=document.createElement("button");copy.className="button secondary";copy.textContent="Copy link";
+    copy.style.marginTop="8px";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(shareUrl);copy.textContent="Copied!";}catch{copy.textContent="Copy unavailable";}});
     const preview=document.createElement("p");preview.className="preview";
     const q=$("search").value.trim();
     const at=q?item.content.toLowerCase().indexOf(q.toLowerCase()):-1;
     preview.textContent=at>=0?item.content.slice(Math.max(0,at-110),Math.min(item.content.length,at+260)):item.content.slice(0,260);
-    card.append(title,meta,preview);host.append(card);
+    card.append(title,meta,share,copy,preview);host.append(card);
   }
 }
 async function load(){
+  const code=new URLSearchParams(location.search).get("code");
   const q=$("search").value.trim();
-  $("searchStatus").textContent="Searching...";
-  let query=db.from("text_files").select("id,name,content,created_at").order("created_at",{ascending:false}).limit(100);
-  if(q) query=query.ilike("content",`%${q.replace(/[%_]/g,"\\$&")}%`);
+  $("searchStatus").textContent=code?"Opening shared file...":"Searching...";
+  let query=db.from("text_files").select("id,name,code,content,created_at").order("created_at",{ascending:false}).limit(100);
+  if(code) query=db.from("text_files").select("id,name,code,content,created_at").eq("code",code.toUpperCase()).limit(1);
+  else if(q) query=query.ilike("content",`%${q.replace(/[%_]/g,"\\$&")}%`);
   const {data,error}=await query;
   if(error){$("searchStatus").textContent="Could not load library: "+error.message;render([]);return;}
-  $("searchStatus").textContent=`${data.length} result${data.length===1?"":"s"}${q?" found": " in the shared library"}.`;
+  if(code && !data.length){$("searchStatus").textContent="That 6-character file code was not found.";render([]);return;}
+  $("searchStatus").textContent=code?"Shared file opened.":`${data.length} result${data.length===1?"":"s"}${q?" found": " in the shared library"}.`;
   render(data);
 }
 $("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(load,250);});
@@ -84,10 +95,23 @@ $("save").addEventListener("click",async()=>{
   if(!content.trim()){$("uploadStatus").textContent="Add some text first.";return;}
   if(new Blob([content]).size>1024*1024){$("uploadStatus").textContent="Text is over the 1 MB limit.";return;}
   const btn=$("save");btn.disabled=true;$("uploadStatus").textContent="Publishing...";
-  const {error}=await db.from("text_files").insert({name,content});
+  const alphabet="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  function makeCode(){
+    const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);
+    return Array.from(bytes,b=>alphabet[b%alphabet.length]).join("");
+  }
+  let error=null, code="";
+  for(let attempt=0;attempt<4;attempt++){
+    code=makeCode();
+    const result=await db.from("text_files").insert({name,content,code});
+    error=result.error;
+    if(!error) break;
+    if(String(error.code)!=="23505") break;
+  }
   btn.disabled=false;
   if(error){$("uploadStatus").textContent="Upload failed: "+error.message;return;}
-  $("uploadStatus").textContent="Published to the shared library!";
+  const shareUrl=`${location.origin}${location.pathname}?code=${code}`;
+  $("uploadStatus").textContent="Published! Your 6-character code is "+code+". Share: "+shareUrl;
   $("filename").value="";$("content").value="";$("file").value="";load();
 });
 load();
