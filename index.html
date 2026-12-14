@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextFox</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #111318; color: white; }
+header { padding: 22px 8%; border-bottom: 1px solid #292c34; font-size: 24px; font-weight: bold; }
+header span, h1 span { color: #ff8738; }
+main { max-width: 700px; margin: 90px auto; padding: 20px; text-align: center; }
+h1 { font-size: 42px; margin-bottom: 10px; }
+p { color: #999eaa; }
+.search { display: flex; gap: 10px; margin-top: 35px; }
+input { flex: 1; min-width: 0; padding: 15px; border: 1px solid #343943; border-radius: 9px; background: #1c2028; color: white; font-size: 15px; }
+button { background: #ff8738; color: #171717; border: none; border-radius: 9px; padding: 14px 22px; font-weight: bold; cursor: pointer; }
+.upload { margin-top: 35px; padding: 35px; border: 2px dashed #424650; border-radius: 12px; background: #191c23; }
+.upload input { margin-top: 15px; max-width: 100%; }
+footer { text-align: center; color: #666b76; padding: 30px; font-size: 13px; }
+@media (max-width: 520px) { main { margin: 45px auto; } h1 { font-size: 34px; } .search { flex-direction: column; } }
+</style>
+</head>
+<body>
+<header>🦊 Text<span>Fox</span></header>
+<main>
+  <h1>Find text with <span>TextFox.</span></h1>
+  <p>A simple place to store and find your text files.</p>
+  <div class="search">
+    <input type="text" placeholder="Search for text..." aria-label="Search for text">
+    <button type="button">Search</button>
+  </div>
+  <div class="upload">
+    <h2>Upload text</h2>
+    <p>Add a text file to your personal library.</p>
+    <input type="file" accept=".txt,.md,.csv,.json" aria-label="Choose a text file">
+    <br><br>
+    <button type="button">Upload</button>
+  </div>
+</main>
+<footer>© 2026 TextFox. All rights reserved.</footer>
+</body>
+</html>
