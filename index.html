@@ -3,256 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TextFox — Your private text library</title>
-<meta name="description" content="A private, searchable library for your text files.">
+<title>TextFox — Shared Text Search</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{color-scheme:dark;--bg:#111318;--panel:#191c23;--panel2:#202530;--line:#343943;--text:#f5f6fa;--muted:#a1a7b3;--orange:#ff8738;--red:#ff9ba4;--green:#91e5b6}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29202a 0,#111318 58%);color:var(--text);font:15px/1.5 Arial,sans-serif;min-height:100vh}
-header{padding:20px max(6%,calc((100% - 1050px)/2));border-bottom:1px solid #292c34;font-size:24px;font-weight:bold}header span,h1 span{color:var(--orange)}
-main{width:min(1050px,calc(100% - 32px));margin:55px auto 40px}.hero{text-align:center;margin-bottom:30px}h1{font-size:clamp(34px,5vw,48px);margin:0 0 8px;letter-spacing:-1.5px}.muted,p{color:var(--muted)}.hero p{margin:0}
-.card{background:rgba(25,28,35,.96);border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:18px}
-h2{font-size:19px;margin:0 0 14px}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
-input,textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#11151c;color:var(--text);font:inherit;outline:none}
-input:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff873822}textarea{min-height:145px;resize:vertical}
-button{border:0;border-radius:9px;padding:11px 16px;background:var(--orange);color:#1b1714;font:inherit;font-weight:bold;cursor:pointer}
-button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{background:#48252b;color:#ffdce0;border:1px solid #71343d}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.status{padding:11px 13px;border-radius:9px;background:#202530;color:var(--muted);margin:0 0 16px}.status.error{background:#48252b;color:#ffe0e3}.status.success{background:#18382b;color:#d4ffe4}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.searchrow{display:flex;gap:9px}.searchrow input{flex:1;min-width:0}
-.results{display:grid;gap:10px;margin-top:15px}.result{border:1px solid var(--line);border-radius:10px;padding:13px;background:#121720}.resulthead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.result strong{overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted)}.snippet{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7dce6;margin:8px 0}.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted)}
-.filepick{display:inline-flex;align-items:center;gap:8px}.filepick input{max-width:230px;padding:7px}.small{font-size:12px;color:var(--muted)}footer{text-align:center;color:#707681;padding:25px;font-size:12px}
-@media(max-width:720px){.grid{grid-template-columns:1fr}.searchrow{flex-direction:column}.searchrow button{width:100%}.resulthead{align-items:flex-start}}
+:root{color-scheme:dark;--bg:#101114;--panel:#191b20;--line:#2b2e36;--muted:#9a9eaa;--orange:#ff8738;--text:#f4f4f6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#352318 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{width:min(900px,calc(100% - 32px));margin:55px auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.fox{font-size:34px}.brand h1{margin:0;font-size:30px;letter-spacing:-1px}.brand p{margin:2px 0 0;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0003}
+h2{font-size:17px;margin:0 0 14px}textarea,input{width:100%;background:#101216;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px;font:inherit;outline:none}textarea:focus,input:focus{border-color:var(--orange)}textarea{min-height:130px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1}.button{background:var(--orange);color:#21140c;border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer}.button.secondary{background:#292c34;color:var(--text);border:1px solid var(--line)}.button:disabled{opacity:.5;cursor:wait}
+.hint,.status{color:var(--muted);font-size:13px}.status{min-height:20px;margin-top:10px}.results{display:grid;gap:10px;margin-top:14px}.result{padding:14px;border:1px solid var(--line);border-radius:11px;background:#121419}.result strong{display:block;overflow-wrap:anywhere}.result small{color:var(--muted)}.preview{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;color:#d7d8dd;font-size:13px;max-height:130px;overflow:auto}.empty{color:var(--muted);padding:18px;text-align:center}.tag{display:inline-block;color:#ffb17e;background:#392719;padding:3px 8px;border-radius:99px;font-size:11px;margin-left:8px}
+@media(max-width:600px){main{margin:28px auto}.panel{padding:16px}.brand h1{font-size:26px}}
 </style>
 </head>
 <body>
-<header>🦊 Text<span>Fox</span></header>
 <main>
-  <section class="hero">
-    <h1>Find text with <span>TextFox.</span></h1>
-    <p>Your own private, searchable text library.</p>
-  </section>
-
-  <div id="status" class="status">Connecting to TextFox…</div>
-
-  <section id="auth" class="card">
-    <h2>Welcome to TextFox</h2>
-    <p class="muted">Create an account or sign in to access your private files.</p>
-    <label for="email">Email</label>
-    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-    <div class="actions">
-      <button id="signup">Create account</button>
-      <button id="signin" class="secondary">Sign in</button>
+  <header class="brand"><div class="fox">🦊</div><div><h1>TextFox</h1><p>Find text across the shared library.</p></div></header>
+  <section class="panel">
+    <h2>Add text to the shared library <span class="tag">PUBLIC</span></h2>
+    <input id="filename" placeholder="File name (example: notes.txt)" maxlength="120">
+    <div style="height:10px"></div>
+    <textarea id="content" placeholder="Type or paste text here..."></textarea>
+    <div class="row">
+      <label class="button secondary" style="text-align:center">Choose text file<input id="file" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.xml,.log,.yml,.yaml" hidden></label>
+      <button class="button" id="save">Publish text</button>
     </div>
-    <p class="small">If email confirmation is enabled in Supabase, confirm your email before signing in.</p>
+    <p class="hint">Anyone can view and search published text. Do not upload passwords, private notes, or sensitive information. Text files up to 1 MB.</p>
+    <div class="status" id="uploadStatus" role="status"></div>
   </section>
-
-  <section id="library" class="hidden">
-    <div class="grid">
-      <section class="card">
-        <h2>Search your files</h2>
-        <div class="searchrow">
-          <input id="query" type="search" placeholder="Search words or phrases…" aria-label="Search your files">
-          <button id="search">Search</button>
-        </div>
-        <p class="small">Searches inside the contents of your saved files.</p>
-        <div id="results" class="results"><div class="empty">Loading your files…</div></div>
-      </section>
-
-      <section class="card">
-        <h2>Add text</h2>
-        <label for="filename">File name</label>
-        <input id="filename" maxlength="120" placeholder="my-notes.txt">
-        <label for="content">Text content</label>
-        <textarea id="content" placeholder="Type or paste your text here…"></textarea>
-        <div class="actions">
-          <button id="save">Save text</button>
-          <label class="filepick"><span class="small">Or choose a file</span><input id="file" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.xml,.log,text/plain,text/markdown,application/json"></label>
-        </div>
-        <p class="small">Text files up to 1 MB. Files are stored in your account.</p>
-      </section>
-    </div>
-    <div class="actions" style="justify-content:flex-end"><button id="signout" class="secondary">Sign out</button></div>
+  <section class="panel">
+    <h2>Search the library</h2>
+    <input id="search" placeholder="Search words or phrases..." autocomplete="off">
+    <div class="status" id="searchStatus" role="status">Loading shared text...</div>
+    <div class="results" id="results"></div>
   </section>
 </main>
-<footer>TextFox · Private text storage</footer>
-
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-// TextFox Supabase project configuration
+<script>
 const SUPABASE_URL = "https://ncmstpcjchgpsdhnyapq.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Mbd9bUSdb66rTdvf13BxpA_V7Ma1ExP";
-
+const SUPABASE_KEY = "sb_publishable_Mbd9bUSdb66rTdvf13BxpA_V7Ma1ExP";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-const statusBox = $("status");
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let user = null;
-let savedFiles = [];
+let searchTimer;
 
-function status(message, type="") {
-  statusBox.textContent = message;
-  statusBox.className = "status" + (type ? " " + type : "");
-}
-function safeName(name) {
-  return (name || "untitled.txt").replace(/[\\/:*?"<>|]/g, "_").slice(0,120);
-}
-function makeSnippet(text, query) {
-  const pos = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
-  if (pos < 0) return text.slice(0,180);
-  const start = Math.max(0,pos-65), end = Math.min(text.length,pos+query.length+100);
-  return (start ? "…" : "") + text.slice(start,end) + (end < text.length ? "…" : "");
-}
-function render(items, query="") {
-  const root = $("results");
-  root.replaceChildren();
-  if (!items.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = query ? "No files contain that search." : "No files yet. Add your first text file!";
-    root.append(empty);
-    return;
-  }
-  for (const file of items) {
-    const card = document.createElement("article");
-    card.className = "result";
-    const head = document.createElement("div");
-    head.className = "resulthead";
-    const info = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = file.name;
-    const date = document.createElement("div");
-    date.className = "meta";
-    date.textContent = new Date(file.created_at).toLocaleString();
-    info.append(name,date);
-    const del = document.createElement("button");
-    del.className = "danger";
-    del.textContent = "Delete";
-    del.addEventListener("click", () => deleteFile(file.id));
-    head.append(info,del);
-
-    const snippet = document.createElement("p");
-    snippet.className = "snippet";
-    snippet.textContent = query ? makeSnippet(file.content,query) : file.content.slice(0,180)+(file.content.length>180?"…":"");
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-    const view = document.createElement("button");
-    view.className = "secondary";
-    view.textContent = "View full text";
-    view.addEventListener("click",() => {
-      $("filename").value = file.name;
-      $("content").value = file.content;
-      $("content").focus();
-      window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-    });
-    const copy = document.createElement("button");
-    copy.className = "secondary";
-    copy.textContent = "Copy text";
-    copy.addEventListener("click",async() => {
-      try { await navigator.clipboard.writeText(file.content); status("Text copied.","success"); }
-      catch { status("Clipboard access was blocked by your browser.","error"); }
-    });
-    actions.append(view,copy);
-    card.append(head,snippet,actions);
-    root.append(card);
+function safeText(value){return String(value ?? "");}
+function render(items){
+  const host=$("results"); host.replaceChildren();
+  if(!items.length){host.innerHTML='<div class="empty">No matching text found.</div>';return;}
+  for(const item of items){
+    const card=document.createElement("article");card.className="result";
+    const title=document.createElement("strong");title.textContent=item.name;
+    const meta=document.createElement("small");meta.textContent=new Date(item.created_at).toLocaleString();
+    const preview=document.createElement("p");preview.className="preview";
+    const q=$("search").value.trim();
+    const at=q?item.content.toLowerCase().indexOf(q.toLowerCase()):-1;
+    preview.textContent=at>=0?item.content.slice(Math.max(0,at-110),Math.min(item.content.length,at+260)):item.content.slice(0,260);
+    card.append(title,meta,preview);host.append(card);
   }
 }
-async function loadFiles() {
-  const {data,error} = await supabase.from("text_files")
-    .select("id,name,content,created_at")
-    .order("created_at",{ascending:false});
-  if(error) throw error;
-  savedFiles = data || [];
-  render(savedFiles);
+async function load(){
+  const q=$("search").value.trim();
+  $("searchStatus").textContent="Searching...";
+  let query=db.from("text_files").select("id,name,content,created_at").order("created_at",{ascending:false}).limit(100);
+  if(q) query=query.ilike("content",`%${q.replace(/[%_]/g,"\\$&")}%`);
+  const {data,error}=await query;
+  if(error){$("searchStatus").textContent="Could not load library: "+error.message;render([]);return;}
+  $("searchStatus").textContent=`${data.length} result${data.length===1?"":"s"}${q?" found": " in the shared library"}.`;
+  render(data);
 }
-async function saveText() {
-  const name = safeName($("filename").value.trim());
-  const content = $("content").value;
-  if(!content.trim()) return status("Please enter some text first.","error");
-  if(new Blob([content]).size > 1024*1024) return status("File is larger than 1 MB.","error");
-  const {error} = await supabase.from("text_files").insert({
-    user_id:user.id, name, content
-  });
-  if(error) throw error;
-  $("filename").value = "";
-  $("content").value = "";
-  await loadFiles();
-  status("Your text was saved privately.","success");
-}
-async function deleteFile(id) {
-  if(!confirm("Permanently delete this file?")) return;
-  const {error} = await supabase.from("text_files").delete().eq("id",id);
-  if(error) return status(error.message,"error");
-  await loadFiles();
-  status("File deleted.","success");
-}
-async function searchFiles() {
-  const q = $("query").value.trim();
-  if(!q) return render(savedFiles);
-  // RLS ensures this query can return only the signed-in user's rows.
-  const {data,error} = await supabase.from("text_files")
-    .select("id,name,content,created_at")
-    .ilike("content",`%${q.replace(/[%_]/g,"\\$&")}%`)
-    .order("created_at",{ascending:false});
-  if(error) throw error;
-  render(data || [],q);
-}
-async function showSession(session) {
-  user = session?.user || null;
-  $("auth").classList.toggle("hidden",!!user);
-  $("library").classList.toggle("hidden",!user);
-  if(user) {
-    try { await loadFiles(); status("Signed in as "+user.email+". Your files are private.","success"); }
-    catch(e) { status(e.message,"error"); }
-  } else {
-    status("Sign in or create an account to use your private library.");
-  }
-}
-$("signup").addEventListener("click",async() => {
-  try {
-    const email = $("email").value.trim(), password = $("password").value;
-    if(!email || password.length < 6) return status("Enter an email and a password with at least 6 characters.","error");
-    const {data,error} = await supabase.auth.signUp({email,password});
-    if(error) throw error;
-    if(data.session) await showSession(data.session);
-    else status("Account created! Check your email to confirm your account, then sign in.","success");
-  } catch(e) { status(e.message,"error"); }
+$("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(load,250);});
+$("file").addEventListener("change",async e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>1024*1024){$("uploadStatus").textContent="That file is over the 1 MB limit.";e.target.value="";return;}
+  $("filename").value=file.name;
+  $("content").value=await file.text();
+  $("uploadStatus").textContent="File loaded. Review it, then publish.";
 });
-$("signin").addEventListener("click",async() => {
-  try {
-    const {data,error} = await supabase.auth.signInWithPassword({
-      email:$("email").value.trim(), password:$("password").value
-    });
-    if(error) throw error;
-    await showSession(data.session);
-  } catch(e) { status(e.message,"error"); }
+$("save").addEventListener("click",async()=>{
+  const name=$("filename").value.trim()||"untitled.txt";
+  const content=$("content").value;
+  if(!content.trim()){$("uploadStatus").textContent="Add some text first.";return;}
+  if(new Blob([content]).size>1024*1024){$("uploadStatus").textContent="Text is over the 1 MB limit.";return;}
+  const btn=$("save");btn.disabled=true;$("uploadStatus").textContent="Publishing...";
+  const {error}=await db.from("text_files").insert({name,content});
+  btn.disabled=false;
+  if(error){$("uploadStatus").textContent="Upload failed: "+error.message;return;}
+  $("uploadStatus").textContent="Published to the shared library!";
+  $("filename").value="";$("content").value="";$("file").value="";load();
 });
-$("signout").addEventListener("click",async() => {
-  const {error} = await supabase.auth.signOut();
-  if(error) status(error.message,"error");
-});
-$("save").addEventListener("click",async() => {
-  try { await saveText(); } catch(e) { status(e.message,"error"); }
-});
-$("search").addEventListener("click",async() => {
-  try { await searchFiles(); } catch(e) { status(e.message,"error"); }
-});
-$("query").addEventListener("keydown",e => { if(e.key==="Enter") $("search").click(); });
-$("file").addEventListener("change",async e => {
-  const file = e.target.files?.[0];
-  if(!file) return;
-  if(file.size > 1024*1024) { status("File is larger than 1 MB.","error"); e.target.value=""; return; }
-  $("filename").value = file.name;
-  $("content").value = await file.text();
-  status("File loaded. Click Save text to store it in your private library.","success");
-  e.target.value = "";
-});
-supabase.auth.getSession().then(({data,error}) => {
-  if(error) status(error.message,"error");
-  else showSession(data.session);
-});
-supabase.auth.onAuthStateChange((_event,session) => { showSession(session); });
+load();
 </script>
 </body>
 </html>
