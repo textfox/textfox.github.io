@@ -1,43 +1,310 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TextFox</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="icon" href="favicon.ico" type="image/x-icon">
+
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#030201 0%,#170a00 48%,#713700 100%);color:#fff;font-family:"Arial Narrow",Arial,sans-serif}
-.wrap{width:min(960px,calc(100% - 36px));min-height:78vh;margin:12vh auto 0;padding:28px 23px 13px;background:linear-gradient(145deg,#ff8700 0%,#bd6500 48%,#713b08 100%);display:flex;flex-direction:column}
-h1{font-size:38px;font-weight:400;margin:0 12px 7px}hr{border:0;height:6px;background:#fff;margin:0 0 13px}.mainText{background:linear-gradient(#fafafa,#c9c9c9);color:#111;border:0;width:100%;min-height:320px;padding:23px;font:28px/1.25 Arial,sans-serif;resize:vertical}textarea.mainText{display:block}.controls{display:flex;gap:18px;align-items:center;margin:16px 10px 0;flex-wrap:wrap}.filePick,.action{border:0;background:linear-gradient(90deg,#ff970e,#ffd18b,#ff970e);color:#090909;padding:17px 24px;font:28px "Arial Narrow",Arial,sans-serif;cursor:pointer;text-align:center}.filePick{min-width:155px}.action{display:block;width:min(440px,100%);margin:10px auto 0}.fileName{font-size:32px}.or{display:flex;align-items:center;gap:12px;margin:24px 0 4px;font-size:22px}.or:before,.or:after{content:"";height:5px;background:#fff;flex:1}.subhead{font-size:34px;margin:0 10px 40px}.foot{font-size:23px;margin:16px 10px 0}.foot a{color:white}.status{font:16px Arial,sans-serif;margin:12px 10px;overflow-wrap:anywhere}.viewerText{min-height:580px;white-space:pre-wrap;overflow-wrap:anywhere;font:28px/1.25 Arial,sans-serif}.removed{background:linear-gradient(145deg,#422000,#58300c);min-height:78vh}.removed .bodycopy{font-size:34px;line-height:1.45;margin:5px 10px}.removed .action{margin-top:auto}.searchbox{margin:25px 10px 8px;padding:12px;font:20px Arial;width:calc(100% - 20px)}.result{background:#fff;color:#111;padding:14px;margin:10px}.result a{color:#8b4300}.hidden{display:none!important}.rules{font:17px Arial,sans-serif;line-height:1.5;margin:10px}.agree{font:16px Arial,sans-serif;margin:12px 10px}.agree input{width:auto;transform:scale(1.3)}
-@media(max-width:600px){.wrap{margin:5vh auto 0;padding:18px 13px}.mainText{min-height:260px;font-size:20px}.subhead{font-size:27px;margin-bottom:25px}.fileName{font-size:25px}.removed .bodycopy{font-size:25px}.viewerText{font-size:21px}.action,.filePick{font-size:22px;padding:14px}}
-</style></head><body>
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+background:linear-gradient(#030201 0%,#170a00 48%,#713700 100%);
+color:#fff;
+font-family:"Arial Narrow",Arial,sans-serif
+}
+.wrap{
+width:min(960px,calc(100% - 36px));
+min-height:78vh;
+margin:12vh auto 0;
+padding:28px 23px 13px;
+background:linear-gradient(145deg,#ff8700 0%,#bd6500 48%,#713b08 100%);
+display:flex;
+flex-direction:column
+}
+h1{font-size:38px;font-weight:400;margin:0 12px 7px}
+hr{border:0;height:6px;background:#fff;margin:0 0 13px}
+.mainText{
+background:linear-gradient(#fafafa,#c9c9c9);
+color:#111;
+border:0;
+width:100%;
+min-height:320px;
+padding:23px;
+font:28px/1.25 Arial,sans-serif;
+resize:vertical
+}
+textarea.mainText{display:block}
+.controls{
+display:flex;
+gap:18px;
+align-items:center;
+margin:16px 10px 0;
+flex-wrap:wrap
+}
+.filePick,.action{
+border:0;
+background:linear-gradient(90deg,#ff970e,#ffd18b,#ff970e);
+color:#090909;
+padding:17px 24px;
+font:28px "Arial Narrow",Arial,sans-serif;
+cursor:pointer;
+text-align:center
+}
+.filePick{min-width:155px}
+.action{
+display:block;
+width:min(440px,100%);
+margin:10px auto 0
+}
+.fileName{font-size:32px}
+.or{
+display:flex;
+align-items:center;
+gap:12px;
+margin:24px 0 4px;
+font-size:22px
+}
+.or:before,.or:after{
+content:"";
+height:5px;
+background:#fff;
+flex:1
+}
+.subhead{
+font-size:34px;
+margin:0 10px 40px
+}
+.status{
+font:16px Arial,sans-serif;
+margin:12px 10px;
+overflow-wrap:anywhere
+}
+.viewerText{
+min-height:580px;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+font:28px/1.25 Arial,sans-serif
+}
+.removed{
+background:linear-gradient(145deg,#422000,#58300c);
+min-height:78vh
+}
+.removed .bodycopy{
+font-size:34px;
+line-height:1.45;
+margin:5px 10px
+}
+.removed .action{margin-top:auto}
+.hidden{display:none!important}
+
+@media(max-width:600px){
+.wrap{margin:5vh auto 0;padding:18px 13px}
+.mainText{min-height:260px;font-size:20px}
+.subhead{font-size:27px;margin-bottom:25px}
+.fileName{font-size:25px}
+.removed .bodycopy{font-size:25px}
+.viewerText{font-size:21px}
+.action,.filePick{font-size:22px;padding:14px}
+}
+</style>
+</head>
+
+<body>
+
 <main class="wrap" id="home">
-<h1>textfox</h1><hr>
-<div class="controls"><label class="filePick">upload<input id="file" type="file" accept=".txt,.md,.csv,.json,.log" hidden></label><span class="fileName">your own file</span></div>
-<div class="or">or</div><div class="subhead">make your own text</div>
-<input id="name" class="searchbox" placeholder="File name (example: notes.txt)" maxlength="120">
-<textarea id="content" class="mainText" placeholder="Type or paste your text here..."></textarea>
-<label class="agree"><input type="checkbox" id="agree"> I agree to the TextFox upload rules. No viruses, disguised malware, or inappropriate content.</label>
-<button class="action" id="publish">upload</button><div class="status" id="uploadStatus"></div>
-<p class="foot">Please read the rules <a href="#rules" id="rulesLink">here</a></p>
-<section id="rules" class="rules hidden"><b>TextFox Upload Rules</b><p>Please do not upload viruses, inappropriate content, or viruses disguised as text files. Proven malicious files may be flagged and locked. Repeated violations may result in access being blocked.</p><p>Uploads are public. Do not upload private or sensitive information.</p></section>
-<input id="search" class="searchbox" placeholder="Search the shared library..."><div id="searchResults"></div><div class="status" id="searchStatus"></div>
+
+<h1>textfox</h1>
+<hr>
+
+<div class="controls">
+<label class="filePick">
+upload
+<input id="file" type="file"
+accept=".txt,.md,.csv,.json,.log" hidden>
+</label>
+<span class="fileName">your own file</span>
+</div>
+
+<div class="or">or</div>
+
+<div class="subhead">make your own text</div>
+
+<textarea id="content" class="mainText"
+placeholder="Type or paste your text here..."></textarea>
+
+<button class="action" id="publish">upload</button>
+
+<div class="status" id="uploadStatus"></div>
+
 </main>
-<main class="wrap hidden" id="viewer"><h1 id="viewTitle">viewing file</h1><hr><div class="mainText viewerText" id="viewContent"></div></main>
-<main class="wrap removed hidden" id="removedPage"><h1>File Removed</h1><hr><div class="bodycopy" id="removedMessage"></div><button class="action" id="homeButton">home</button></main>
+
+<main class="wrap hidden" id="viewer">
+<h1 id="viewTitle">viewing file</h1>
+<hr>
+<div class="mainText viewerText" id="viewContent"></div>
+</main>
+
+<main class="wrap removed hidden" id="removedPage">
+<h1>File Removed</h1>
+<hr>
+<div class="bodycopy" id="removedMessage"></div>
+<button class="action" id="homeButton">home</button>
+</main>
+
 <script>
+
 const SUPABASE_URL='https://ncmstpcjchgpsdhnyapq.supabase.co';
 const SUPABASE_KEY='sb_publishable_Mbd9bUSdb66rTdvf13BxpA_V7Ma1ExP';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let timer;
-function code6(){const a=new Uint8Array(6);crypto.getRandomValues(a);return [...a].map(x=>alphabet[x%alphabet.length]).join('')}
-function share(code){return location.origin+location.pathname+'?code='+encodeURIComponent(code)}
-function show(which){['home','viewer','removedPage'].forEach(id=>$(id).classList.toggle('hidden',id!==which))}
-function showRemoved(code){$('removedMessage').textContent=`The file at ${code} was removed due to an error or moderation systems. Please contact the person who sent you the link for this file.`;show('removedPage')}
-async function openCode(code){const {data,error}=await db.from('text_files').select('name,content,code,removed').eq('code',code).maybeSingle();if(error){showRemoved(code);$('removedMessage').textContent='This file could not be loaded. Please try again later.';return}if(!data||data.removed){showRemoved(code);return}$('viewTitle').textContent='viewing file '+data.code;$('viewContent').textContent=data.content;show('viewer')}
-async function search(){const q=$('search').value.trim();let query=db.from('text_files').select('name,content,code,created_at,removed').eq('removed',false).order('created_at',{ascending:false}).limit(50);if(q)query=query.ilike('content',`%${q.replace(/[%_]/g,'\\$&')}%`);const {data,error}=await query;const host=$('searchResults');host.replaceChildren();if(error){$('searchStatus').textContent='Search failed: '+error.message;return}$('searchStatus').textContent=`${data.length} visible file(s)`;for(const f of data){const div=document.createElement('div');div.className='result';const a=document.createElement('a');a.href=share(f.code);a.textContent=`${f.name} — ${f.code}`;const p=document.createElement('p');p.textContent=f.content.slice(0,180);div.append(a,p);host.append(div)}}
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1024*1024){$('uploadStatus').textContent='Maximum file size is 1 MB.';return}$('name').value=f.name;$('content').value=await f.text()});
-$('publish').addEventListener('click',async()=>{const name=$('name').value.trim()||'untitled.txt',content=$('content').value;if(!$('agree').checked){$('uploadStatus').textContent='Please agree to the upload rules first.';return}if(!content.trim()){ $('uploadStatus').textContent='Enter some text first.';return}if(new Blob([content]).size>1024*1024){$('uploadStatus').textContent='Maximum text size is 1 MB.';return}const b=$('publish');b.disabled=true;$('uploadStatus').textContent='Uploading...';let result;for(let i=0;i<5;i++){result=await db.from('text_files').insert({name,content,code:code6(),removed:false}).select('code').single();if(!result.error)break;if(!String(result.error.message).toLowerCase().includes('duplicate'))break}b.disabled=false;if(result.error){$('uploadStatus').textContent='Upload failed: '+result.error.message;return}const url=share(result.data.code);$('uploadStatus').textContent='Uploaded! Code: '+result.data.code+' — '+url;$('name').value='';$('content').value='';$('agree').checked=false;search()});
-$('search').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(search,250)});$('rulesLink').addEventListener('click',e=>{e.preventDefault();$('rules').classList.toggle('hidden')});$('homeButton').addEventListener('click',()=>{history.pushState({},'',location.pathname);show('home')});
-const code=new URLSearchParams(location.search).get('code');if(code){openCode(code.toUpperCase())}else{show('home');search()}
-</script></body></html>
+
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const $=id=>document.getElementById(id);
+
+const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function code6(){
+const a=new Uint8Array(6);
+crypto.getRandomValues(a);
+return [...a].map(x=>alphabet[x%alphabet.length]).join('');
+}
+
+function share(code){
+return location.origin+location.pathname+
+'?code='+encodeURIComponent(code);
+}
+
+function show(which){
+['home','viewer','removedPage'].forEach(id=>{
+$(id).classList.toggle('hidden',id!==which);
+});
+}
+
+function showRemoved(code){
+$('removedMessage').textContent=
+`The file at ${code} was removed due to an error or moderation systems. Please contact the person who sent you the link for this file.`;
+show('removedPage');
+}
+
+async function openCode(code){
+
+const {data,error}=await db
+.from('text_files')
+.select('name,content,code,removed')
+.eq('code',code)
+.maybeSingle();
+
+if(error){
+showRemoved(code);
+$('removedMessage').textContent=
+'This file could not be loaded. Please try again later.';
+return;
+}
+
+if(!data||data.removed){
+showRemoved(code);
+return;
+}
+
+$('viewTitle').textContent='viewing file '+data.code;
+$('viewContent').textContent=data.content;
+
+show('viewer');
+}
+
+$('file').addEventListener('change',async e=>{
+
+const f=e.target.files[0];
+if(!f)return;
+
+if(f.size>1024*1024){
+$('uploadStatus').textContent='Maximum file size is 1 MB.';
+return;
+}
+
+$('content').value=await f.text();
+
+});
+
+$('publish').addEventListener('click',async()=>{
+
+const name='untitled.txt';
+const content=$('content').value;
+
+if(!content.trim()){
+$('uploadStatus').textContent='Enter some text first.';
+return;
+}
+
+if(new Blob([content]).size>1024*1024){
+$('uploadStatus').textContent='Maximum text size is 1 MB.';
+return;
+}
+
+const b=$('publish');
+b.disabled=true;
+
+$('uploadStatus').textContent='Uploading...';
+
+let result;
+
+for(let i=0;i<5;i++){
+
+result=await db.from('text_files')
+.insert({
+name,
+content,
+code:code6(),
+removed:false
+})
+.select('code')
+.single();
+
+if(!result.error)break;
+
+if(!String(result.error.message)
+.toLowerCase().includes('duplicate'))break;
+
+}
+
+b.disabled=false;
+
+if(result.error){
+$('uploadStatus').textContent=
+'Upload failed: '+result.error.message;
+return;
+}
+
+const url=share(result.data.code);
+
+$('uploadStatus').textContent=
+'Uploaded! Code: '+result.data.code+' — '+url;
+
+$('content').value='';
+
+});
+
+$('homeButton').addEventListener('click',()=>{
+history.pushState({},'',location.pathname);
+show('home');
+});
+
+const code=new URLSearchParams(location.search).get('code');
+
+if(code){
+openCode(code.toUpperCase());
+}else{
+show('home');
+}
+
+</script>
+
+</body>
+</html>
